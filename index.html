@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tela Direta</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='6' width='26' height='18' rx='3' fill='%23f2b84b'/%3E%3Cpath d='M13 11l7 4-7 4z' fill='%23191b20'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main id="home">
+  <h1>Tela Direta</h1>
+  <p class="lead">Transmita sua tela com som, direto do seu PC para o de quem assiste.</p>
+  <form id="entry" autocomplete="off">
+    <label for="name">Seu nome</label>
+    <input id="name" maxlength="24" required placeholder="Como os outros vão ver você">
+    <div class="ways">
+      <section>
+        <label for="code">Código da sala</label>
+        <input id="code" class="code" maxlength="9" placeholder="ABC234" spellcheck="false" autocapitalize="characters">
+        <button type="submit" id="join" class="primary">Entrar na sala</button>
+      </section>
+      <section>
+        <p>Ainda não tem uma sala?</p>
+        <button type="button" id="create">Criar sala</button>
+      </section>
+    </div>
+    <p id="entry-msg" role="status"></p>
+  </form>
+</main>
+
+<div id="room" hidden>
+  <header>
+    <button id="copy" title="Copiar o link de convite">Sala <strong id="room-code" class="code"></strong> <span id="copy-label">Copiar convite</span></button>
+    <p id="notice" role="status"></p>
+    <button id="leave">Sair</button>
+  </header>
+
+  <div class="layout">
+    <section class="stage" id="stage">
+      <video id="video" autoplay playsinline></video>
+      <div id="empty">
+        <p id="empty-text"></p>
+        <button id="start" class="primary">Transmitir minha tela</button>
+      </div>
+      <button id="unmute" class="primary" hidden>Ativar o som</button>
+      <div id="player" hidden>
+        <label>Volume <input id="volume" type="range" min="0" max="1" step="0.01" value="1"></label>
+        <span id="watch-stats"></span>
+        <button id="full">Tela cheia</button>
+      </div>
+    </section>
+
+    <aside>
+      <section>
+        <h2>Na sala</h2>
+        <ul id="members"></ul>
+      </section>
+
+      <section id="live-actions" hidden>
+        <button id="swap">Trocar tela</button>
+        <button id="stop" class="danger">Parar transmissão</button>
+      </section>
+
+      <details id="settings" open>
+        <summary>Qualidade da minha transmissão</summary>
+        <label>Resolução máxima
+          <select id="height"><option value="0">Original da tela</option><option value="2160">4K (2160p)</option><option value="1440">1440p</option><option value="1080">1080p</option><option value="720">720p</option><option value="480">480p</option></select></label>
+        <label>Quadros por segundo
+          <select id="fps"><option>15</option><option>30</option><option>60</option></select></label>
+        <label>Bitrate máximo por pessoa <output id="bitrate-out"></output>
+          <input id="bitrate" type="range" min="2" max="50" step="1"></label>
+        <label>Prioridade
+          <select id="priority"><option value="motion">Fluidez (jogos e vídeos)</option><option value="detail">Nitidez (textos e código)</option></select></label>
+        <label class="check"><input id="auto" type="checkbox"> Ajustar para cada pessoa quando a internet ou o PC não aguentar</label>
+        <details>
+          <summary>Avançado</summary>
+          <label>Codec
+            <select id="codec"><option value="auto">Automático (H.264)</option><option>H264</option><option>VP9</option><option>AV1</option><option>VP8</option></select></label>
+          <label>Qualidade do som
+            <select id="audioBitrate"><option value="96000">96 kbps</option><option value="160000">160 kbps</option><option value="256000">256 kbps</option></select></label>
+          <label>Som ao compartilhar uma janela
+            <select id="windowAudio"><option value="window">Só do aplicativo</option><option value="system">Do PC inteiro</option></select></label>
+        </details>
+      </details>
+    </aside>
+  </div>
+</div>
+
+<script src="vendor/peerjs.min.js"></script>
+<script src="js/quality.js"></script>
+<script src="js/room.js"></script>
+<script src="js/media.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

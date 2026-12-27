@@ -1,0 +1,26 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Testes da qualidade automática</title><pre id="out"></pre>
+<script src="../js/quality.js"></script>
+<script>
+const out = []; const ok = (c, n) => out.push((c ? 'ok    ' : 'FALHA ') + n);
+const Q = Quality;
+const run = (s, sample, L, n, t) => { for (let i = 0; i < n; i++) { t.now += Q.STEP_MS; s = Q.nextState(s, sample, L, t.now); } return s; };
+const good = { available: 40e6, loss: 0, limitation: 'none' };
+const poor = { available: 1.5e6, loss: 0, limitation: 'bandwidth' };
+const L = Q.buildLadder(1080, 60, 'motion');
+ok(L[0].height === 1080 && L[0].fps === 60, 'nível 0 é o que foi pedido');
+ok(L.every((x, i) => !i || Q.neededBitrate(x.height, x.fps) < Q.neededBitrate(L[i-1].height, L[i-1].fps)), 'cada degrau exige menos banda');
+const D = Q.buildLadder(1080, 60, 'detail');
+ok(D[1].height === 1080 && D[1].fps === 30, 'nitidez reduz FPS primeiro');
+ok(D.every((x, i) => !i || Q.neededBitrate(x.height, x.fps) < Q.neededBitrate(D[i-1].height, D[i-1].fps)), 'degraus de nitidez decrescentes');
+let t = { now: 0 }; let s = Q.createState(0);
+ok(run(s, poor, L, 3, t).level === 0, 'não reage no aquecimento');
+s = run(s, good, L, 20, t); ok(s.level === 0, 'rede boa fica no máximo');
+s = run(s, poor, L, 20, t); const low = s.level;
+ok(low > 0 && Q.neededBitrate(L[low].height, L[low].fps) * 0.9 <= 1.5e6, 'rede ruim desce até caber');
+ok(low < L.length - 1, 'e para de descer quando cabe');
+s = run(s, good, L, 60, t); ok(s.level === 0, 'recupera quando a rede melhora');
+s = run(s, { available: 40e6, loss: 0, limitation: 'cpu' }, L, 2, t); ok(s.level === 1 && s.reason === 'PC do transmissor', 'PC sobrecarregado também reduz');
+t = { now: 0 }; s = run(Q.createState(0), { available: 1e6, loss: 0, limitation: 'none' }, L, 30, t); ok(s.level === 0, 'tela parada não derruba a qualidade');
+s = run(s, { available: 40e6, loss: .2, limitation: 'none' }, L, 2, t); ok(s.level === 1, 'perda de pacotes reduz');
+document.getElementById('out').textContent = out.join('\n'); window.__result = out;
+</script>
