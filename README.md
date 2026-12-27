@@ -13,10 +13,15 @@ Quem está em outro PC precisa do site publicado.
 4. Em alguns minutos o site abre em `https://SEU-USUARIO.github.io/tela-direta/`.
 
 ## Som
-- **Aba**: marque "Compartilhar também o áudio da guia". É a opção mais confiável.
-- **Tela inteira** (Windows): marque o áudio do sistema. Vai o som do PC todo, inclusive de chamadas.
-- **Janela**: vai sem som (limite do Chrome). Use aba ou tela inteira.
-- Firefox e celulares servem para assistir.
+Transmita pelo Chrome ou pelo Edge. **Ative a opção de áudio embaixo no seletor**: ela vem desligada.
+- **Janela**: leva só o som do aplicativo (ou do PC inteiro, em Avançado). É a melhor opção para jogos e programas.
+- **Guia**: leva o som da guia.
+- **Tela inteira**: leva o som do PC todo.
+- Firefox, Safari e celulares servem para assistir. O Firefox não captura o som da tela.
+
+## HDR
+Com o HDR do Windows ligado, compartilhe a **janela** do jogo ou programa: as cores saem corretas. A **tela inteira** sai clara demais e estourada, porque o navegador converte mal o HDR.
+A transmissão é sempre em SDR; os navegadores não entregam a captura em HDR. Se o jogo não aparecer na lista, use o modo "janela sem bordas".
 
 ## Qualidade automática
 Cada espectador recebe o próprio vídeo. Quando a internet dele, a sua ou o seu PC não aguentam, só o vídeo afetado é reduzido, e volta a subir quando melhora.

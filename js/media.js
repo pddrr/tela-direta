@@ -353,10 +353,11 @@
 
   async function capture(settings) {
     const audio = { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 2 };
-    const video = { frameRate: { ideal: settings.fps, max: settings.fps } };
+    // Abre o seletor em "Janela": permite o som só do aplicativo e mantém as cores certas com HDR ligado.
+    const video = { displaySurface: 'window', frameRate: { ideal: settings.fps, max: settings.fps } };
     try {
       return await navigator.mediaDevices.getDisplayMedia({
-        video, audio, systemAudio: 'include', windowAudio: 'system',
+        video, audio, systemAudio: 'include', windowAudio: settings.windowAudio,
         surfaceSwitching: 'include', selfBrowserSurface: 'exclude', monitorTypeSurfaces: 'include',
       });
     } catch (e) {

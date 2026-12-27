@@ -6,7 +6,7 @@
   const ICE_SERVERS = [
     { urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] },
   ];
-  const DEFAULTS = { height: 1080, fps: 60, bitrate: 15, priority: 'motion', auto: true, codec: 'auto', audioBitrate: 160000 };
+  const DEFAULTS = { height: 1080, fps: 60, bitrate: 15, priority: 'motion', auto: true, codec: 'auto', audioBitrate: 160000, windowAudio: 'window' };
 
   const $ = (id) => document.getElementById(id);
   const store = {
@@ -37,6 +37,10 @@
   // Celulares só assistem: os ajustes de transmissão não servem para nada lá.
   const canShare = !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
   $('settings').hidden = !canShare;
+  // Só navegadores baseados no Chromium (Chrome, Edge, Opera, Brave) capturam o som da tela.
+  const canSound = !!(navigator.userAgentData || window.chrome);
+  const browser = /Firefox\//.test(navigator.userAgent) ? 'O Firefox' : 'Este navegador';
+  const hdrScreen = () => matchMedia('(dynamic-range: high)').matches;
 
   // ---------- Entrada ----------
   $('name').value = store.get('name') || '';
@@ -130,12 +134,14 @@
   }
   function watchEnd(stream) { const v = stream.getVideoTracks()[0]; if (v) v.onended = () => stopCasting(true); }
   function audioStatus() {
-    if (!caster.audio) {
-      return caster.video && caster.video.getSettings().displaySurface === 'window'
-        ? 'Sem som: o navegador não envia o som de janelas. Clique em "Trocar tela" e escolha uma guia ou a tela inteira, com o áudio ativado.'
-        : 'Sem som: clique em "Trocar tela" e ative o áudio no seletor antes de compartilhar.';
-    }
-    return caster.audible === false ? 'Som ativado, mas em silêncio agora.' : 'Som ativado.';
+    if (caster.audio) return caster.audible === false ? 'Som ativado, mas em silêncio agora.' : 'Som ativado.';
+    if (!canSound) return `Sem som: ${browser.toLowerCase().replace('firefox', 'Firefox')} não captura o som da tela. Para transmitir com som, copie o convite e abra esta sala no Chrome ou no Edge.`;
+    return 'Sem som: a opção de áudio do seletor ficou desligada. Clique em "Trocar tela", escolha de novo e ative o áudio, embaixo na janelinha, antes de compartilhar.';
+  }
+  function startHint() {
+    if (!canSound) return `${browser} não captura o som da tela e transmite com qualidade menor. Para transmitir, copie o convite e abra esta sala no Chrome ou no Edge. Para assistir, pode continuar aqui.`;
+    return 'Para ter som, ative a opção de áudio embaixo no seletor. Ela vem desligada.'
+      + (hdrScreen() ? ' Sua tela está em HDR: escolha uma janela, porque a tela inteira sai com as cores estouradas.' : '');
   }
 
   $('start').addEventListener('click', async () => {
@@ -231,8 +237,10 @@
     if (!watching) $('unmute').hidden = true;
     $('live-actions').hidden = !live;
     $('audio-hint').hidden = $('start').hidden;
+    $('audio-hint').textContent = startHint();
     $('no-audio').hidden = !watching || watcher.hasAudio !== false;
     if (live) { $('audio-status').textContent = audioStatus(); $('audio-status').classList.toggle('warn', !caster.audio); }
+    $('hdr-status').hidden = !live || !hdrScreen() || !caster.video || caster.video.getSettings().displaySurface !== 'monitor';
 
     $('members').replaceChildren(...members.map((m) => {
       const li = document.createElement('li');
