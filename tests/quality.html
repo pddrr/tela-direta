@@ -22,5 +22,11 @@ s = run(s, good, L, 60, t); ok(s.level === 0, 'recupera quando a rede melhora');
 s = run(s, { available: 40e6, loss: 0, limitation: 'cpu' }, L, 2, t); ok(s.level === 1 && s.reason === 'PC do transmissor', 'PC sobrecarregado também reduz');
 t = { now: 0 }; s = run(Q.createState(0), { available: 1e6, loss: 0, limitation: 'none' }, L, 30, t); ok(s.level === 0, 'tela parada não derruba a qualidade');
 s = run(s, { available: 40e6, loss: .2, limitation: 'none' }, L, 2, t); ok(s.level === 1, 'perda de pacotes reduz');
+for (const [w, h, to] of [[2560, 1348, 1080], [1365, 767, 767], [3440, 1440, 1080], [1920, 1080, 540]]) {
+  const k = Q.evenScale(w, h, to); ok(Math.round(w / k) % 2 === 0 && Math.round(h / k) % 2 === 0 && h / k > to * .95, `medidas pares para ${w}x${h} em ${to}p`);
+}
+ok(Q.evenScale(1920, 1080, 1080) === 1, 'não mexe em 1080p');
+ok(Q.isEncoderSlow({ sourceFps: 60, fps: 38, encodeMs: 22 }, 60), 'percebe o processador lento');
+ok(!Q.isEncoderSlow({ sourceFps: 5, fps: 5, encodeMs: 22 }, 60), 'tela quase parada não conta como lentidão');
 document.getElementById('out').textContent = out.join('\n'); window.__result = out;
 </script>

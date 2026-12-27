@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Tela Direta</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='6' width='26' height='18' rx='3' fill='%23f2b84b'/%3E%3Cpath d='M13 11l7 4-7 4z' fill='%23191b20'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 
@@ -44,10 +44,12 @@
       <div id="empty">
         <p id="empty-text"></p>
         <button id="start" class="primary">Transmitir minha tela</button>
+        <p id="audio-hint">Para ter som, escolha uma guia ou a tela inteira e ative o áudio no seletor. Janelas vão sem som.</p>
       </div>
       <button id="unmute" class="primary" hidden>Ativar o som</button>
       <div id="player" hidden>
         <label>Volume <input id="volume" type="range" min="0" max="1" step="0.01" value="1"></label>
+        <span id="no-audio" hidden>Transmissão sem som</span>
         <span id="watch-stats"></span>
         <button id="full">Tela cheia</button>
       </div>
@@ -60,6 +62,7 @@
       </section>
 
       <section id="live-actions" hidden>
+        <p id="audio-status" role="status"></p>
         <button id="swap">Trocar tela</button>
         <button id="stop" class="danger">Parar transmissão</button>
       </section>
@@ -78,21 +81,19 @@
         <details>
           <summary>Avançado</summary>
           <label>Codec
-            <select id="codec"><option value="auto">Automático (H.264)</option><option>H264</option><option>VP9</option><option>AV1</option><option>VP8</option></select></label>
+            <select id="codec"><option value="auto">Automático (H.264)</option><option>H264</option><option>H265</option><option>VP9</option><option>AV1</option><option>VP8</option></select></label>
           <label>Qualidade do som
             <select id="audioBitrate"><option value="96000">96 kbps</option><option value="160000">160 kbps</option><option value="256000">256 kbps</option></select></label>
-          <label>Som ao compartilhar uma janela
-            <select id="windowAudio"><option value="window">Só do aplicativo</option><option value="system">Do PC inteiro</option></select></label>
         </details>
       </details>
     </aside>
   </div>
 </div>
 
-<script src="vendor/peerjs.min.js"></script>
-<script src="js/quality.js"></script>
-<script src="js/room.js"></script>
-<script src="js/media.js"></script>
-<script src="js/app.js"></script>
+<script src="vendor/peerjs.min.js?v=2"></script>
+<script src="js/quality.js?v=2"></script>
+<script src="js/room.js?v=2"></script>
+<script src="js/media.js?v=2"></script>
+<script src="js/app.js?v=2"></script>
 </body>
 </html>

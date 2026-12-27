@@ -15,7 +15,7 @@ Quem está em outro PC precisa do site publicado.
 ## Som
 - **Aba**: marque "Compartilhar também o áudio da guia". É a opção mais confiável.
 - **Tela inteira** (Windows): marque o áudio do sistema. Vai o som do PC todo, inclusive de chamadas.
-- **Janela**: depende da versão do navegador. Se não vier som, use aba ou tela inteira.
+- **Janela**: vai sem som (limite do Chrome). Use aba ou tela inteira.
 - Firefox e celulares servem para assistir.
 
 ## Qualidade automática
@@ -25,7 +25,7 @@ Cada espectador recebe o próprio vídeo. Quando a internet dele, a sua ou o seu
 ## Bom saber
 - O vídeo não passa pelo GitHub nem pelo PeerJS. O servidor público do PeerJS só apresenta os PCs uns aos outros.
 - Quem tem o código entra. Os participantes podem descobrir o IP uns dos outros.
-- Se a conexão direta falhar, são tentados os servidores TURN públicos do PeerJS, sem garantia. Para usar outro, edite `ICE_SERVERS` em `js/app.js`.
+- Se a rede de alguém impedir a conexão direta (alguns 4G, empresas e provedores com CGNAT), é preciso um servidor TURN em `ICE_SERVERS`, em `js/app.js`. Nenhum vem incluído.
 - Se quem criou a sala sair, outra pessoa assume e o código continua valendo.
 
 Testes da lógica de qualidade: abra `tests/quality.html`. Usa [PeerJS](https://peerjs.com) 1.5.4 (licença MIT).

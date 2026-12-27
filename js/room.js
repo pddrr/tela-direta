@@ -147,7 +147,12 @@
     async join(code) {
       this.code = normalizeCode(code);
       this.peer = await openPeer(null, this.options);
-      await this.attachRemote();
+      // Se quem hospedava acabou de sair, a sala some por alguns segundos até outro assumir.
+      const limit = Date.now() + 8000;
+      for (;;) {
+        try { await this.attachRemote(); break; }
+        catch (e) { if (e.type !== 'peer-unavailable' || Date.now() > limit) throw e; await sleep(1000); }
+      }
       await this.waitState();
     }
 
@@ -160,13 +165,13 @@
       this.greet();
     }
 
-    attachRemote() {
+    attachRemote(timeout = 15000) {
       return new Promise((resolve, reject) => {
         const conn = this.peer.connect(PREFIX + this.code, { reliable: true });
         const link = { send: (m) => { if (conn.open) conn.send(m); }, close: () => conn.close() };
         let opened = false;
         const finish = (err) => { clearTimeout(timer); this.peer.off('error', onError); if (err) { conn.close(); reject(err); } else resolve(); };
-        const timer = setTimeout(() => finish(Object.assign(new Error('timeout'), { type: 'timeout' })), 15000);
+        const timer = setTimeout(() => finish(Object.assign(new Error('timeout'), { type: 'timeout' })), timeout);
         const onError = (e) => { if (!opened) finish(e); };
         this.peer.on('error', onError);
         conn.on('error', onError);
@@ -213,7 +218,10 @@
     }
 
     // Pede a vez; o lobby decide.
-    claim() {
+    async claim() {
+      // Durante a troca de anfitrião o pedido se perderia: espera a sala voltar.
+      for (let i = 0; i < 200 && !this.link && !this.closed; i++) await sleep(100);
+      if (!this.link) return false;
       return new Promise((resolve) => {
         const done = (v) => { clearTimeout(timer); this.removeEventListener('granted', yes); this.removeEventListener('denied', no); resolve(v); };
         const yes = () => { this.streaming = true; done(true); };
@@ -239,19 +247,19 @@
       const order = Math.max(0, this.state.members.filter((m) => m.id !== this.state.host).findIndex((m) => m.id === this.id));
       const deadline = Date.now() + 90000;
       let connectFirst = order > 0;
-      await sleep(700 + order * 2000);
+      await sleep(700 + order * 1500);
       while (!this.closed && Date.now() < deadline) {
-        if (connectFirst) { try { await this.attachRemote(); break; } catch (_) {} }
+        if (connectFirst) { try { await this.attachRemote(4000); break; } catch (_) {} }
         connectFirst = true;
         if (this.closed) return;
         try {
           const p = await openPeer(PREFIX + this.code, this.options);
           if (this.closed) { p.destroy(); return; }
-          this.lobby = new Lobby(p, this.peer.id, others ? this.state.streamer : null);
+          this.lobby = new Lobby(p, this.peer.id, others && this.state.streamer !== this.state.host ? this.state.streamer : null);
           this.attachLocal();
           break;
         } catch (_) {}
-        await sleep(1000 + Math.random() * 1500);
+        await sleep(300 + Math.random() * 700);
       }
       this.recovering = false;
       if (this.closed) return;

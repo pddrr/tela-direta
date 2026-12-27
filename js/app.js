@@ -2,12 +2,11 @@
 (function () {
   'use strict';
 
-  // Ajudam os PCs a se acharem. Os TURN do PeerJS (públicos, sem garantia) só entram se a conexão direta falhar.
+  // Ajudam os PCs a se acharem. Se a rede de alguém impedir a conexão direta, é preciso acrescentar aqui um servidor TURN.
   const ICE_SERVERS = [
     { urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] },
-    { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' },
   ];
-  const DEFAULTS = { height: 1080, fps: 60, bitrate: 15, priority: 'motion', auto: true, codec: 'auto', audioBitrate: 160000, windowAudio: 'window' };
+  const DEFAULTS = { height: 1080, fps: 60, bitrate: 15, priority: 'motion', auto: true, codec: 'auto', audioBitrate: 160000 };
 
   const $ = (id) => document.getElementById(id);
   const store = {
@@ -87,6 +86,7 @@
       render();
     };
     watcher.onstats = showWatchStats;
+    watcher.onaudio = render;
     watcher.onconnection = (s) => {
       if (s === 'connected') say('');
       else if (s === 'disconnected' || s === 'failed') say('A imagem caiu. Reconectando…');
@@ -129,7 +129,14 @@
     catch (e) { say(e.name === 'NotAllowedError' ? '' : 'Não consegui capturar a tela: ' + e.message); return null; }
   }
   function watchEnd(stream) { const v = stream.getVideoTracks()[0]; if (v) v.onended = () => stopCasting(true); }
-  const audioNote = (stream) => say(stream.getAudioTracks().length ? '' : 'Transmitindo sem som. Para incluir, use "Trocar tela" e marque a opção de áudio no seletor.');
+  function audioStatus() {
+    if (!caster.audio) {
+      return caster.video && caster.video.getSettings().displaySurface === 'window'
+        ? 'Sem som: o navegador não envia o som de janelas. Clique em "Trocar tela" e escolha uma guia ou a tela inteira, com o áudio ativado.'
+        : 'Sem som: clique em "Trocar tela" e ative o áudio no seletor antes de compartilhar.';
+    }
+    return caster.audible === false ? 'Som ativado, mas em silêncio agora.' : 'Som ativado.';
+  }
 
   $('start').addEventListener('click', async () => {
     if (starting || caster) return;
@@ -140,14 +147,15 @@
       const ok = r === room && await r.claim();
       if (!ok || r !== room) {
         stream.getTracks().forEach((t) => t.stop());
-        if (r === room) say('Outra pessoa começou a transmitir primeiro.');
+        if (r === room) say(r.state.streamer ? 'Outra pessoa começou a transmitir primeiro.' : 'Não consegui iniciar. Tente de novo.');
       } else {
+        await Media.codecsReady;
         watcher.close();
         caster = new Media.Broadcaster(r, stream, settings(), ICE_SERVERS);
         caster.onstats = render;
         watchEnd(stream);
         preview(stream);
-        audioNote(stream);
+        say('');
       }
     }
     starting = false; render();
@@ -157,7 +165,7 @@
     if (!stream) return;
     if (!caster) { stream.getTracks().forEach((t) => t.stop()); return; }
     await caster.replace(stream);
-    watchEnd(stream); preview(stream); audioNote(stream);
+    watchEnd(stream); preview(stream); render();
   });
   $('stop').addEventListener('click', () => stopCasting(true));
 
@@ -222,6 +230,9 @@
     $('player').hidden = !watching;
     if (!watching) $('unmute').hidden = true;
     $('live-actions').hidden = !live;
+    $('audio-hint').hidden = $('start').hidden;
+    $('no-audio').hidden = !watching || watcher.hasAudio !== false;
+    if (live) { $('audio-status').textContent = audioStatus(); $('audio-status').classList.toggle('warn', !caster.audio); }
 
     $('members').replaceChildren(...members.map((m) => {
       const li = document.createElement('li');

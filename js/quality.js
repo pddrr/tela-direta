@@ -33,6 +33,22 @@
     return steps;
   }
 
+  // As placas de vídeo recusam largura ou altura ímpar e o navegador cai para o processador.
+  // Acha a menor redução a partir da desejada em que as duas medidas ficam pares.
+  function evenScale(width, height, targetHeight) {
+    const base = Math.max(1, height / targetHeight);
+    if (!width || !height) return base;
+    const even = (s) => Math.round(width / s) % 2 === 0 && Math.round(height / s) % 2 === 0;
+    for (let s = base; s < base * 1.05; s += 0.0005) if (even(s)) return s;
+    return base;
+  }
+
+  // O navegador nem sempre acusa falta de processador: compara o que a tela gera com o que sai.
+  function isEncoderSlow({ sourceFps, fps, encodeMs }, targetFps) {
+    const wanted = Math.min(sourceFps || 0, targetFps);
+    return wanted > 0 && fps < wanted * 0.8 && encodeMs > (1000 / wanted) * 0.9;
+  }
+
   function createState(now) {
     return { level: 0, good: 0, bad: 0, startedAt: now, upgradedAt: 0, patience: 1, reason: '' };
   }
@@ -55,7 +71,7 @@
       s.bad += 1;
       if (s.bad >= BAD_SAMPLES && s.level < ladder.length - 1) {
         // Subiu há pouco e já caiu: espera mais antes de tentar de novo.
-        if (s.upgradedAt && now - s.upgradedAt < 20000) s.patience = Math.min(s.patience * 2, 8);
+        if (s.upgradedAt && now - s.upgradedAt < 20000) s.patience = Math.min(s.patience * 2, 4);
         s.level += 1;
         s.bad = 0;
         s.reason = cpu ? 'PC do transmissor' : 'internet';
@@ -65,7 +81,7 @@
 
     s.bad = 0;
     if (s.level === 0) { s.good = 0; s.reason = ''; return s; }
-    if (loss > 0.02) { s.good = 0; return s; }
+    if (loss > 0.04) { s.good = 0; return s; }
 
     const roomy = known && sample.available >= need(s.level - 1) * 1.15;
     // Já está no limite da rede: não adianta arriscar subir.
@@ -81,5 +97,5 @@
     return s;
   }
 
-  global.Quality = { buildLadder, createState, nextState, neededBitrate, STEP_MS };
+  global.Quality = { buildLadder, createState, nextState, neededBitrate, evenScale, isEncoderSlow, STEP_MS };
 })(window);
